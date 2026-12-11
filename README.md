@@ -44,9 +44,9 @@ No cloud uploads, no account sign-in, no NumPy/SciPy bloat. Open a screenshot or
 
 ### Option 1: Prebuilt Windows Portable Package (Recommended on Windows)
 
-Download `CurveDigitizer-v1.0.0-Windows-x64-Portable.zip` from GitHub Releases, extract the full folder, and run `CurveDigitizer.exe` (no Python installation required; uses Microsoft Edge WebView2).
+Download the latest `CurveDigitizer-v1.0.1-Windows-x64-Portable.zip` from GitHub Releases, extract the full folder, and run `CurveDigitizer.exe` (no Python installation required; uses Microsoft Edge WebView2).
 
-> **Note**: Windows 11 includes the Edge WebView2 Runtime out of the box, and Windows 10 systems updated after April 2021 typically have it preinstalled. If a stripped or older Windows host lacks WebView2, Curve Digitizer displays an actionable prompt to install Microsoft's Evergreen WebView2 Runtime instead of falling back to legacy MSHTML.
+> **Note**: Windows 11 includes the Edge WebView2 Runtime out of the box, and Windows 10 systems updated after April 2021 typically have it preinstalled. Because open-source releases are unsigned, Windows Defender SmartScreen may display a prompt on first launch—verify the `.sha256` checksum and choose **More info → Run anyway**. If a stripped or older Windows host lacks WebView2, Curve Digitizer displays an actionable prompt to install Microsoft's Evergreen WebView2 Runtime instead of falling back to legacy MSHTML.
 
 ### Option 2: Install from Source (Windows / macOS / Linux)
 

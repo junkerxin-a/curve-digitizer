@@ -42,9 +42,9 @@
 
 ### 方式一：Windows 便携免安装版（推荐）
 
-从 GitHub Releases 下载 `CurveDigitizer-v1.0.0-Windows-x64-Portable.zip`，完整解压后运行 `CurveDigitizer.exe` 即可（无需安装 Python，使用 Microsoft Edge WebView2 运行时）。
+从 GitHub Releases 下载最新的 `CurveDigitizer-v1.0.1-Windows-x64-Portable.zip`，完整解压后运行 `CurveDigitizer.exe` 即可（无需安装 Python，使用 Microsoft Edge WebView2 运行时）。
 
-> **说明**：Windows 11 默认内置 Edge WebView2 Runtime，2021 年 4 月后更新的 Windows 10 通常也已预装；若较旧或精简系统缺少 WebView2，启动时会弹出明确提示引导安装微软 Evergreen WebView2 Runtime，不会静默回退到不兼容的旧版 MSHTML。
+> **说明**：Windows 11 默认内置 Edge WebView2 Runtime，2021 年 4 月后更新的 Windows 10 通常也已预装；由于开源便携版未购买商业代码签名证书，首次双击时 Windows Defender SmartScreen 可能会弹出蓝色提示，核对 `.sha256` 校验值后点击 **更多信息 → 仍要运行** 即可。若较旧或精简系统缺少 WebView2，启动时会弹出明确提示引导安装微软 Evergreen WebView2 Runtime，不会静默回退到不兼容的旧版 MSHTML。
 
 ### 方式二：从源码运行（Windows / macOS / Linux）
 

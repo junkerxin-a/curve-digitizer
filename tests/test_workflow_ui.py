@@ -509,6 +509,9 @@ class WorkflowAndInteractionTests(ControllerTestCase):
         internal = fake_bundle / "_internal"
         internal.mkdir(parents=True)
         (fake_bundle / "LICENSE").write_text("MIT License\n", encoding="utf-8")
+        (fake_bundle / "CurveDigitizer.exe").write_bytes(b"stub")
+        cfg_path = mod.write_dotnet_remote_load_config(fake_bundle)
+        self.assertIn('loadFromRemoteSources enabled="true"', cfg_path.read_text(encoding="utf-8"))
         (internal / "libssl-3.dll").write_bytes(b"stub")
         (internal / "libcrypto-3.dll").write_bytes(b"stub")
         wv2 = internal / "webview" / "lib"

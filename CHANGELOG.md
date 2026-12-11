@@ -5,6 +5,13 @@ All notable changes to Curve Digitizer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-11
+
+### Fixed
+- **Windows Browser-Downloaded Portable Launch (Mark of the Web)**: Bundled `CurveDigitizer.exe.config` (`<loadFromRemoteSources enabled="true" />`) alongside `CurveDigitizer.exe` so `.NET` loads `Python.Runtime.dll` and `Microsoft.Web.WebView2.*.dll` cleanly even when Windows attaches `Zone.Identifier` to extracted ZIP contents.
+- **Honest Renderer Startup Diagnostics**: Include the actual exception details when Windows WebView backend initialization raises an unexpected error instead of masking it behind a generic missing-WebView2 prompt.
+- **Zero-Warning Release Workflow**: Switched GitHub Release asset publishing to GitHub's native `gh release create` CLI, eliminating the Node.js 20 deprecation warning from `softprops/action-gh-release@v2`.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

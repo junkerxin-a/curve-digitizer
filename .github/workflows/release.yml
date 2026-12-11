@@ -45,8 +45,13 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: python scripts/build_portable.py --version $env:RELEASE_TAG
       - name: Upload release assets
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/CurveDigitizer-*.zip
-            dist/CurveDigitizer-*.zip.sha256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          $assets = Get-ChildItem -Path dist -File | Where-Object { $_.Name -like 'CurveDigitizer-*.zip*' } | ForEach-Object { $_.FullName }
+          if (-not $assets) {
+            throw "No portable release assets found in dist/"
+          }
+          gh release create $env:RELEASE_TAG $assets --title "Curve Digitizer $env:RELEASE_TAG" --generate-notes

@@ -95,17 +95,22 @@ def _check_windows_renderer(controller):
     """Verify Windows has Edge WebView2 (or CEF) rather than deprecated MSHTML."""
     if sys.platform != "win32":
         return None
+    init_err = None
     try:
         from webview.guilib import initialize as init_webview_guilib
 
         backend = init_webview_guilib()
         renderer = getattr(backend, "renderer", "unknown")
-    except Exception:
+    except Exception as exc:
         renderer = "error"
+        init_err = exc
     if renderer not in ("edgechromium", "cef"):
+        msg = controller.t("dlg_webview2_missing")
+        if init_err is not None:
+            msg = f"{msg}\n\nDetails: {init_err}"
         _show_fatal_notice(
             f"Curve Digitizer v{__version__}",
-            controller.t("dlg_webview2_missing"),
+            msg,
         )
         sys.exit(2)
     return renderer

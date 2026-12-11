@@ -417,6 +417,11 @@ def package_zip(folder: Path, archive: Path) -> dict:
         for req in ("CurveDigitizer/LICENSE", "CurveDigitizer/THIRD_PARTY_NOTICES.txt"):
             if req not in names:
                 raise RuntimeError(f"ZIP missing required compliance file: {req}")
+        if req_cfg := (
+            "CurveDigitizer/CurveDigitizer.exe.config" if (folder / "CurveDigitizer.exe").is_file() else None
+        ):
+            if req_cfg not in names:
+                raise RuntimeError(f"ZIP missing required .NET remote-load config: {req_cfg}")
         if any(name.endswith("preferences.json") for name in names):
             raise RuntimeError("ZIP must not contain build-machine preferences.json")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
@@ -430,6 +435,21 @@ def package_zip(folder: Path, archive: Path) -> dict:
         "unpacked_mb": round(sum(p.stat().st_size for p in files) / (1024 * 1024), 2),
         "sha256": digest,
     }
+
+
+def write_dotnet_remote_load_config(bundle_dir: Path) -> Path:
+    """Write CurveDigitizer.exe.config so .NET loads bundled DLLs from Mark-of-the-Web ZIPs."""
+    cfg_path = bundle_dir / "CurveDigitizer.exe.config"
+    cfg_path.write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        "<configuration>\n"
+        "  <runtime>\n"
+        '    <loadFromRemoteSources enabled="true" />\n'
+        "  </runtime>\n"
+        "</configuration>\n",
+        encoding="utf-8",
+    )
+    return cfg_path
 
 
 def _generate_app_icon(out_path: Path) -> Path:
@@ -555,6 +575,8 @@ def main():
     (bundle_dir / "portable.flag").write_text(
         "Store preferences beside the executable.\n", encoding="ascii"
     )
+    if sys.platform == "win32":
+        write_dotnet_remote_load_config(bundle_dir)
     for doc in ("README.md", "README_ZH.md", "LICENSE"):
         src = ROOT / doc
         if src.is_file():
