@@ -113,9 +113,11 @@ class WorkflowAndInteractionTests(ControllerTestCase):
             patch("curvedigitizer.preferences.sys.frozen", True, create=True),
             patch("curvedigitizer.preferences.sys.executable", str(folder / "CurveDigitizer.exe")),
         ):
-            self.assertEqual(settings_path(), override)
+            self.assertEqual(settings_path().resolve(), override.resolve())
             with patch.dict(os.environ, {"CURVE_DIGITIZER_SETTINGS": ""}):
-                self.assertEqual(settings_path(), folder / "data" / "preferences.json")
+                self.assertEqual(
+                    settings_path().resolve(), (folder / "data" / "preferences.json").resolve()
+                )
                 save_preferences(
                     {"recent_files": ["sample.png"], "canvas_mat": "mid", "preview_open": False}
                 )

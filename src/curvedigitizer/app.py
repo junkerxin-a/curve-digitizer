@@ -37,8 +37,8 @@ def _is_allowed_local_url(url: str, entry_path: Path) -> bool:
     if parsed.netloc not in ("", "localhost"):
         return False
     try:
-        target = os.path.normcase(os.path.abspath(url2pathname(unquote(parsed.path))))
-        expected = os.path.normcase(os.path.abspath(str(entry_path)))
+        target = os.path.normcase(os.path.realpath(url2pathname(unquote(parsed.path))))
+        expected = os.path.normcase(os.path.realpath(str(entry_path)))
         return target == expected
     except Exception:
         return False
