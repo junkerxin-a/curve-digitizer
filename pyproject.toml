@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "curve-digitizer"
+version = "1.0.0"
+description = "Offline desktop workbench to digitize plotted curves from images and PDFs into CSV and ANSYS Maxwell TAB datasets."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+keywords = [
+    "curve-digitizer",
+    "plot-digitizer",
+    "datasheet",
+    "b-h-curve",
+    "ansys-maxwell",
+    "engineering",
+    "scientific-computing",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = [
+    "pillow>=10.0",
+    "pypdfium2>=4.26",
+    "pywebview>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "pyinstaller>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/junkerxin-a/curve-digitizer"
+Repository = "https://github.com/junkerxin-a/curve-digitizer"
+Issues = "https://github.com/junkerxin-a/curve-digitizer/issues"
+Changelog = "https://github.com/junkerxin-a/curve-digitizer/blob/main/CHANGELOG.md"
+
+[project.scripts]
+curve-digitizer = "curvedigitizer.app:main"
+
+[project.gui-scripts]
+curve-digitizer-gui = "curvedigitizer.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+curvedigitizer = ["web/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E731", "E741", "B905"]

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+.runtime/
+.cache/
+
+# Build and packaging outputs
+build/
+dist/
+artifacts/
+*.spec
+*.exe
+*.lnk
+*.log
+
+# Local private test assets / personal exports
+local_assets/
+private_assets/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

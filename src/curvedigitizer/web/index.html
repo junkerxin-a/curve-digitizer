@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none';" />
+  <title>Curve Digitizer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="dark" data-mat="graphite">
+  <div class="app-shell">
+    <!-- 1. Top Chrome Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16">
+            <path d="M2 13 C4 7, 8 4, 14 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="brand-title">Curve Digitizer</span>
+        <span id="ver-pill" class="ver-pill mono">v1.0.0</span>
+        <div id="doc-pill" class="doc-pill empty mono">
+          <span id="doc-pill-text" class="doc-pill-text">未打开图纸</span>
+          <button id="btn-close-doc" class="doc-close-btn hidden" type="button" aria-label="Close file">×</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-top-open" class="btn btn-sm btn-sec" type="button">打开图纸</button>
+        <button id="btn-top-paste" class="btn btn-sm btn-sec" type="button">粘贴</button>
+
+        <div class="mat-switcher" id="mat-switcher">
+          <button class="mat-dot active" data-mat="graphite" type="button" aria-label="Graphite mat"></button>
+          <button class="mat-dot" data-mat="mid" type="button" aria-label="Mid gray mat"></button>
+          <button class="mat-dot" data-mat="light" type="button" aria-label="Light paper mat"></button>
+          <span id="lbl-mat" class="mat-label">底色</span>
+        </div>
+
+        <button id="btn-toggle-preview" class="btn btn-sm btn-sec" type="button">数据预览</button>
+        <button id="btn-theme" class="btn btn-sm btn-sec btn-icon" type="button" aria-label="Toggle theme"></button>
+        <button id="btn-lang" class="btn btn-sm btn-sec mono" type="button">EN</button>
+      </div>
+    </header>
+
+    <!-- 2. Main Workspace -->
+    <div class="workspace">
+      <!-- Left 62px Icon Rail -->
+      <nav class="rail" aria-label="Workflow steps">
+        <div class="rail-steps">
+          <button class="rail-item" data-step="1" type="button">
+            <span class="done-dot"></span>
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <circle cx="3" cy="15" r="2" fill="currentColor" />
+              <circle cx="15" cy="3" r="2" fill="currentColor" />
+            </svg>
+            <span id="rail-lbl-1">标定</span>
+          </button>
+          <button class="rail-item" data-step="2" type="button">
+            <span class="done-dot"></span>
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <path d="M2 14 C5 9, 9 6, 16 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              <circle cx="8" cy="8.5" r="2.2" fill="#34d399" />
+            </svg>
+            <span id="rail-lbl-2">提取</span>
+          </button>
+          <button class="rail-item" data-step="3" type="button">
+            <span class="done-dot"></span>
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <line x1="4" y1="3" x2="4" y2="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" />
+              <line x1="14" y1="3" x2="14" y2="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" />
+              <path d="M4 12 L14 6" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span id="rail-lbl-3">校正</span>
+          </button>
+          <button class="rail-item" data-step="4" type="button">
+            <span class="done-dot"></span>
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <path d="M9 3 V11 M6 8 L9 11 L12 8 M3 14 H15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span id="rail-lbl-4">导出</span>
+          </button>
+        </div>
+
+        <button id="btn-help" class="rail-help" type="button" title="Help">?</button>
+      </nav>
+
+      <!-- Focused Single-Step Inspector (288px) -->
+      <aside id="inspector" class="inspector hidden">
+        <div id="step-content"></div>
+
+        <!-- Pinned Workflow Overview Card -->
+        <div class="summary-card">
+          <div id="lbl-sum-title" class="summary-title">工作流总览</div>
+          <button class="summary-row" data-jump="1" type="button">
+            <span class="summary-left"><span id="sum-ic-1">○</span><span id="sum-t-1">01 标定</span></span>
+            <span id="sum-v-1" class="summary-val mono">—</span>
+          </button>
+          <button class="summary-row" data-jump="2" type="button">
+            <span class="summary-left"><span id="sum-ic-2">○</span><span id="sum-t-2">02 提取</span></span>
+            <span id="sum-v-2" class="summary-val">—</span>
+          </button>
+          <button class="summary-row" data-jump="3" type="button">
+            <span class="summary-left"><span id="sum-ic-3">○</span><span id="sum-t-3">03 校正</span></span>
+            <span id="sum-v-3" class="summary-val">—</span>
+          </button>
+          <button class="summary-row" data-jump="4" type="button">
+            <span class="summary-left"><span id="sum-ic-4">○</span><span id="sum-t-4">04 导出</span></span>
+            <span id="sum-v-4" class="summary-val">—</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Studio-Mat Canvas Viewport -->
+      <main id="canvas-stage" class="canvas-stage">
+        <canvas id="main-canvas"></canvas>
+
+        <!-- Welcome Empty State -->
+        <div id="welcome-overlay" class="welcome-overlay">
+          <div class="welcome-card">
+            <div class="hero-emblem" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28">
+                <path d="M4 23 C8 12, 14 7, 24 5" fill="none" stroke="#4edccb" stroke-width="3" stroke-linecap="round" />
+                <circle cx="12" cy="12.5" r="3" fill="#22c55e" />
+              </svg>
+            </div>
+            <h1 id="w-title" class="welcome-title">打开曲线图纸或 PDF 开始数字化</h1>
+            <p id="w-sub" class="welcome-sub">零云端上传 · 离线高精度提取 · 支持 CSV 与 Ansys Maxwell TAB 导出</p>
+            <div class="welcome-actions">
+              <button id="btn-w-open" class="btn btn-xl btn-pri" type="button">打开图片 / PDF...</button>
+              <button id="btn-w-paste" class="btn btn-lg btn-sec" type="button">从剪贴板粘贴 (Ctrl+V)</button>
+              <button id="btn-w-sample" class="welcome-sample-link" type="button">载入内置示例图（B-H 磁化曲线）</button>
+            </div>
+            <div id="recent-card" class="recent-card" style="display:none">
+              <div id="lbl-w-recent" class="recent-title">最近打开</div>
+              <div id="recent-list"></div>
+            </div>
+            <div class="welcome-steps">
+              <span id="ws-1">01 框选坐标区</span>
+              <span id="ws-2">02 引导点提取</span>
+              <span id="ws-3">03 裁剪与微调</span>
+              <span id="ws-4">04 导出数据</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating Capsule Canvas Toolbar -->
+        <div id="canvas-hud" class="canvas-hud hidden">
+          <button id="hud-fit" class="hud-btn" type="button">适应</button>
+          <span class="hud-sep"></span>
+          <button id="hud-zoom-out" class="hud-btn" type="button">−</button>
+          <span id="hud-zoom-val" class="hud-zoom">100%</span>
+          <button id="hud-zoom-in" class="hud-btn" type="button">+</button>
+          <button id="hud-actual" class="hud-btn mono" type="button">1:1</button>
+          <span class="hud-sep"></span>
+          <button id="hud-pan" class="hud-btn" type="button">平移</button>
+          <button id="hud-loupe" class="hud-btn active" type="button">✓ 4x 放大镜</button>
+        </div>
+
+        <!-- Floating 4x Precision Loupe -->
+        <div id="loupe-card" class="loupe-card">
+          <div id="loupe-head" class="loupe-head">4x 放大镜 · 十字落点</div>
+          <canvas id="loupe-canvas" width="152" height="142"></canvas>
+        </div>
+      </main>
+
+      <!-- Right Collapsible Data Preview Drawer -->
+      <aside id="preview-drawer" class="preview-drawer collapsed">
+        <div class="preview-head">
+          <span id="lbl-prev-title" class="preview-title">数据预览</span>
+          <div class="preview-head-right">
+            <button id="btn-prev-copy" class="btn-mini" type="button" disabled>复制</button>
+            <span id="prev-badge" class="step-pill">待提取</span>
+          </div>
+        </div>
+        <div id="prev-sub" class="preview-sub"></div>
+        <div class="table-shell">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th id="th-idx">#</th>
+                <th>X</th>
+                <th>Y</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+          <div id="preview-empty" class="table-empty"></div>
+        </div>
+        <div class="preview-foot">
+          <div class="sample-wrap">
+            <span id="lbl-sample">抽看</span>
+            <input id="inp-sample" class="sample-input" list="sample-presets" value="6" />
+            <datalist id="sample-presets">
+              <option value="6"></option>
+              <option value="10"></option>
+              <option value="20"></option>
+              <option value="50"></option>
+              <option value="100"></option>
+            </datalist>
+          </div>
+          <span id="lbl-precision" class="precision-lbl">12 位有效数字</span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 5. Constant-Height Status Bar (34px) -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-dot"></span>
+        <span id="status-text" class="status-text"></span>
+      </div>
+      <div class="status-right">
+        <span id="legend-text" class="legend-text"></span>
+        <span id="coord-readout" class="coord-readout"></span>
+        <button id="btn-exit-mode" class="exit-mode-btn" type="button">退出模式 Esc</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Sleek Modal (PDF Page Picker / Help / Confirm) -->
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div id="modal-title" class="modal-title"></div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-extra"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
