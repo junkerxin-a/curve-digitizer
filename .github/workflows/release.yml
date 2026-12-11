@@ -49,9 +49,35 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
+          BUILD_SHA: ${{ github.sha }}
         run: |
-          $assets = Get-ChildItem -Path dist -File | Where-Object { $_.Name -like 'CurveDigitizer-*.zip*' } | ForEach-Object { $_.FullName }
-          if (-not $assets) {
-            throw "No portable release assets found in dist/"
+          $tag = $env:RELEASE_TAG
+          $zipPath = Join-Path "dist" "CurveDigitizer-$tag-Windows-x64-Portable.zip"
+          $shaPath = "$zipPath.sha256"
+          if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
+            throw "Expected ZIP not found: $zipPath"
           }
-          gh release create $env:RELEASE_TAG $assets --title "Curve Digitizer $env:RELEASE_TAG" --generate-notes
+          if (-not (Test-Path -LiteralPath $shaPath -PathType Leaf)) {
+            throw "Expected checksum file not found: $shaPath"
+          }
+          $expectedLine = (Get-Content -LiteralPath $shaPath -Raw).Trim()
+          $actualHash = (Get-FileHash -LiteralPath $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = ($expectedLine -split '\s+')[0].ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            throw "Checksum mismatch for ${zipPath}: expected $expectedHash, got $actualHash"
+          }
+          # Verify remote tag still exists and resolves to the built commit before publishing.
+          $remoteRef = (git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}" | Out-String).Trim()
+          if (-not $remoteRef) {
+            throw "Remote tag refs/tags/$tag no longer exists on origin"
+          }
+          $tagSha = ($remoteRef -split "`n" | Select-Object -Last 1) -split '\s+' | Select-Object -First 1
+          if ($tagSha.Trim() -ne $env:BUILD_SHA.Trim()) {
+            throw "Remote tag $tag points to $tagSha instead of built commit $env:BUILD_SHA"
+          }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zipPath $shaPath --clobber
+          } else {
+            gh release create $tag $zipPath $shaPath --verify-tag --title "Curve Digitizer $tag" --generate-notes
+          }

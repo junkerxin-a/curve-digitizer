@@ -402,6 +402,19 @@ class WorkflowAndInteractionTests(ControllerTestCase):
         self.assertIsNotNone(st_neg["refine"]["trim_error"])
         self.assertFalse(st_neg["export"]["export_ready"])
 
+        # Finite trim bounds that remove all exportable points must explain why (not show waiting).
+        self.ctrl.update_axes(xmin="0", xmax="10", log_x=False)
+        self.ctrl.trace_px = [(x, 500) for x in range(120, 611)]
+        for lang in ("en", "zh"):
+            self.ctrl.set_language(lang)
+            waiting = self.ctrl.t("preview_waiting")
+            for lo, hi in (("20", ""), ("3", "3")):
+                with self.subTest(lang=lang, lo=lo, hi=hi):
+                    st_empty = self.ctrl.update_refine_params(trim_xmin=lo, trim_xmax=hi)
+                    self.assertFalse(st_empty["export"]["export_ready"])
+                    self.assertEqual(st_empty["export"]["preview_rows"], [])
+                    self.assertNotEqual(st_empty["export"]["preview_hint"], waiting)
+
     def test_rgb_trns_png_and_lab_tiff_open_cleanly(self):
         # RGB PNG with tRNS color-key transparency must composite onto white, not black.
         trns_png = self.tmp_path / "trns_rgb.png"
@@ -518,10 +531,31 @@ class WorkflowAndInteractionTests(ControllerTestCase):
         wv2.mkdir(parents=True)
         (wv2 / "Microsoft.Web.WebView2.Core.dll").write_bytes(b"stub")
 
-        mod.generate_third_party_notices(fake_bundle, "v1.0.0")
+        mod.generate_third_party_notices(fake_bundle, "v1.0.2")
         out_zip = self.tmp_path / "openssl3_test.zip"
         summary = mod.package_zip(fake_bundle, out_zip)
         self.assertTrue(out_zip.is_file() and summary["files"] >= 5)
+
+        # Missing, malformed, or disabled .exe.config must be rejected before issuing checksum.
+        for bad_label, bad_content in (
+            ("missing", None),
+            ("malformed", "<configuration><runtime>"),
+            (
+                "disabled",
+                '<?xml version="1.0"?><configuration><runtime>'
+                '<loadFromRemoteSources enabled="false"/></runtime></configuration>',
+            ),
+        ):
+            with self.subTest(config_case=bad_label):
+                if bad_content is None:
+                    cfg_path.unlink(missing_ok=True)
+                else:
+                    cfg_path.write_text(bad_content, encoding="utf-8")
+                bad_zip = self.tmp_path / f"bad_cfg_{bad_label}.zip"
+                with self.assertRaises(RuntimeError):
+                    mod.package_zip(fake_bundle, bad_zip)
+                self.assertFalse(bad_zip.with_suffix(".zip.sha256").exists())
+        mod.write_dotnet_remote_load_config(fake_bundle)
 
         icon_path = mod._generate_app_icon(self.tmp_path / "app.ico")
         self.assertTrue(icon_path.is_file() and icon_path.stat().st_size > 1024)

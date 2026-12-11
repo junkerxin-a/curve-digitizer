@@ -5,6 +5,18 @@ All notable changes to Curve Digitizer will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-11
+
+### Fixed
+- **Crisp Windows Dark-Mode Typography & HiDPI Clarity**: Prioritized native Latin UI fonts (`Segoe UI Variable Text`, `Segoe UI`) ahead of CJK fallbacks (`Microsoft YaHei UI`, `PingFang SC`), replaced all fractional pixel font sizes (`10.5px`/`11.5px`) with integer sizes, synchronized `color-scheme: dark / light` on `<html>`, and enabled Windows Per-Monitor V2 DPI awareness (`SetProcessDpiAwarenessContext(-4)`).
+- **Full-Surface Layout, Accessibility & Release Hardening**:
+  - Upgraded the left navigation rail and all micro-labels to a `≥ 11px` floor (`11px / 600–700` on rail items) for clearer legibility in dark and light themes.
+  - Repositioned the floating 4× precision crosshair loupe to bottom-right with matching bottom-right pointer/trim-handle dodge logic so it never obscures the top HUD, `End ▶` handle, or active editing point.
+  - Pinned `Workflow Overview` at the bottom of the inspector with scrollable step content and responsive HUD overflow handling so compact/HiDPI viewports (including `1280×760` logical CSS px at 150% DPI) remain fully reachable.
+  - Distinguished untrimmed curves from curves trimmed down to `< 2` points in Data Preview so empty-table hints always explain the active validation reason.
+  - Added visible focus rings for switches and Windows `forced-colors` high-contrast mode while replacing default browser outlines on standard themes, fixed English singular/plural labels (`1 guide` / `1 anchor`), and synced canvas trim pill typography.
+  - Enforced archived `.exe.config` XML validation (`loadFromRemoteSources enabled="true"`) in `build_portable.py` and exact asset checksum + tag-provenance + idempotent release publishing in `release.yml`.
+
 ## [1.0.1] - 2026-12-11
 
 ### Fixed

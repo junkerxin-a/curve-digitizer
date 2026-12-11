@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "curve-digitizer"
-version = "1.0.1"
+version = "1.0.2"
 description = "Offline desktop workbench to digitize plotted curves from images and PDFs into CSV and ANSYS Maxwell TAB datasets."
 readme = "README.md"
 license = { file = "LICENSE" }

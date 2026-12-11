@@ -44,6 +44,29 @@ def _is_allowed_local_url(url: str, entry_path: Path) -> bool:
         return False
 
 
+def _enable_win_per_monitor_dpi():
+    """Enable Per-Monitor V2 DPI awareness on Windows before WinForms/WebView2 initializes."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4 (Windows 10 1703+ / Windows 11)
+        user32 = ctypes.windll.user32
+        user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+        user32.SetProcessDpiAwarenessContext.restype = ctypes.c_bool
+        if user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)):
+            return
+    except Exception:
+        pass
+    try:
+        import ctypes
+
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:
+        pass
+
+
 def apply_win11_titlebar_theme(title: str, theme: str, hwnd=None):
     """Sync Windows 11 DWM native titlebar dark/light mode and caption color with app theme."""
     if sys.platform != "win32":
@@ -147,6 +170,7 @@ def main(argv=None):
 
     import webview
 
+    _enable_win_per_monitor_dpi()
     controller = DigitizerController()
     renderer = _check_windows_renderer(controller)
     api = DesktopApi(controller)

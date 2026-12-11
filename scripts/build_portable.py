@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -422,6 +423,19 @@ def package_zip(folder: Path, archive: Path) -> dict:
         ):
             if req_cfg not in names:
                 raise RuntimeError(f"ZIP missing required .NET remote-load config: {req_cfg}")
+            try:
+                cfg_root = ET.fromstring(check.read(req_cfg).decode("utf-8"))
+            except Exception as exc:
+                raise RuntimeError(f"ZIP contains invalid XML in {req_cfg}: {exc}") from exc
+            remote_el = cfg_root.find("./runtime/loadFromRemoteSources")
+            if (
+                cfg_root.tag != "configuration"
+                or remote_el is None
+                or str(remote_el.attrib.get("enabled", "")).strip().lower() != "true"
+            ):
+                raise RuntimeError(
+                    f"ZIP {req_cfg} must enable configuration/runtime/loadFromRemoteSources"
+                )
         if any(name.endswith("preferences.json") for name in names):
             raise RuntimeError("ZIP must not contain build-machine preferences.json")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()

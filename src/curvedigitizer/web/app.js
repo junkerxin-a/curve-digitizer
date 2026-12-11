@@ -264,8 +264,8 @@
       sumOptional: "Optional",
       sumUntrim: "Full span",
       sumTrimmed: (a, b) => `X ${a || "—"}–${b || "—"}`,
-      sumGuides: (g, pts) => (pts ? `${g}g · ${pts} pts` : `${g} guides`),
-      sumAnchors: (a) => `${a} anchors`,
+      sumGuides: (g, pts) => (pts ? `${g}g · ${pts} pts` : `${g} ${g === 1 ? "guide" : "guides"}`),
+      sumAnchors: (a) => `${a} ${a === 1 ? "anchor" : "anchors"}`,
       dropBadType: "Unsupported file type. Drop a PNG, JPG, BMP, TIFF, or PDF file.",
       dropTooLarge: "File exceeds 80 MB for drag-and-drop. Use Open File (Ctrl+O) instead.",
     },
@@ -673,6 +673,7 @@
       if (view.selected.index >= arr.length) view.selected = null;
     }
 
+    document.documentElement.dataset.theme = S.theme || "dark";
     document.body.dataset.theme = S.theme || "dark";
     document.body.dataset.mat = S.canvas_mat || "graphite";
     document.querySelectorAll(".mat-dot").forEach((el) => {
@@ -1373,7 +1374,8 @@
     } else {
       tbody.innerHTML = "";
       emptyEl.style.display = "grid";
-      emptyEl.textContent = c.previewEmptyTable;
+      const hasCurve = S.trace.raw_count > 1 || (S.refine.prefer_manual && S.refine.manual_px.length > 1);
+      emptyEl.textContent = hasCurve && S.export.preview_hint ? S.export.preview_hint : c.previewEmptyTable;
     }
   }
 
@@ -1549,7 +1551,8 @@
     context.setLineDash([]);
     if (showHandle) {
       // Crisp labeled pill handle above the top ROI border (never obscured by blue ROI frame)
-      context.font = '600 10.5px "Microsoft YaHei UI", "Segoe UI", sans-serif';
+      context.font =
+        '600 11px "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif';
       const label = tag || (side === "left" ? "◀" : "▶");
       const tw = context.measureText(label).width;
       const pw = tw + 12;
@@ -1613,8 +1616,24 @@
     if (!shouldShow) return;
 
     const stageRect = stageEl.getBoundingClientRect();
-    const nearTopRight = view.hoverCanvas && view.hoverCanvas[0] > stageRect.width - 210 && view.hoverCanvas[1] < 200;
-    loupeCard.classList.toggle("left-side", Boolean(nearTopRight));
+    const loupeZoneX = stageRect.width - 210;
+    const loupeZoneY = stageRect.height - 210;
+    let obstructsBottomRight =
+      view.hoverCanvas && view.hoverCanvas[0] > loupeZoneX && view.hoverCanvas[1] > loupeZoneY;
+    if (!obstructsBottomRight && S.mode === "trim" && S.calibration.calibrated) {
+      const [effLo, effHi] = getEffectiveTrimPx();
+      const [[, b], [, t]] = S.calibration.roi_pts;
+      for (const pxX of [effLo, effHi]) {
+        if (pxX == null) continue;
+        const [hx, hyTop] = imageToCanvas(pxX, t);
+        const [, hyBot] = imageToCanvas(pxX, b);
+        if (hx > loupeZoneX && hyBot > loupeZoneY && hyTop < stageRect.height) {
+          obstructsBottomRight = true;
+          break;
+        }
+      }
+    }
+    loupeCard.classList.toggle("left-side", Boolean(obstructsBottomRight));
 
     const lw = 152;
     const lh = 142;

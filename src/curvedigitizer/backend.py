@@ -1127,10 +1127,10 @@ class DigitizerController:
             return base
         return clip_trace_x(base, x_lo, x_hi)
 
-    def has_exportable_curve(self):
+    def has_exportable_curve(self, apply_trim=True):
         if not self.trace_px and not self.manual_px:
             return False
-        return len(self.get_corrected_trace_px()) >= 2
+        return len(self.get_corrected_trace_px(apply_trim=apply_trim)) >= 2
 
     def update_export_params(self, npts=None, preview_count=None):
         if npts is not None:
@@ -1247,7 +1247,7 @@ class DigitizerController:
     def compute_preview(self):
         if self.trace_dirty:
             return [], 0, self.t("preview_dirty"), None
-        if len(self.roi_pts) != 2 or not self.has_exportable_curve():
+        if len(self.roi_pts) != 2 or not self.has_exportable_curve(apply_trim=False):
             return [], 0, self.t("preview_waiting"), None
         _, axis_err = self.validate_axes()
         if axis_err:
